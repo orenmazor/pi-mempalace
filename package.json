@@ -1,0 +1,18 @@
+{
+  "name": "pi-mempalace",
+  "version": "0.1.0",
+  "description": "A simple, configurable memory extension for the pi coding agent. No native deps, no embeddings, no databases — just JSONL and keyword search.",
+  "license": "MIT",
+  "keywords": ["pi-package"],
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/orenmazor/pi-mempalace.git"
+  },
+  "pi": {
+    "extensions": ["./src/index.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  }
+}
