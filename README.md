@@ -17,8 +17,14 @@ data in a format you can `cat` and `grep`, and has exactly one knob that matters
 pi install git:github.com/orenmazor/pi-mempalace
 ```
 
-Zero runtime dependencies beyond what pi already provides, so there's nothing to compile and
-nothing that can fail to build on your platform.
+**Zero installed dependencies, verified — not just a claim.** `@earendil-works/pi-coding-agent`
+is imported only as `import type` (a compile-time-only construct pi's TypeScript loader,
+[jiti](https://github.com/unjs/jiti), erases entirely — nothing to resolve at runtime), so it's
+listed as a `devDependency` purely for local editor type-checking; `pi install`'s production
+install (`npm install --omit=dev`) never touches it. Tool parameter schemas are hand-written
+JSON Schema objects instead of built with `typebox`'s `Type.Object()` — pi's tool-calling only
+needs a JSON-Schema-shaped plain object at runtime, so the builder library isn't needed either.
+The result: `pi install` creates no `node_modules` directory at all for this package.
 
 ## Configuration
 
@@ -76,7 +82,8 @@ bigger tool, not to grow this one to match it.
 src/
 ├── index.ts    # extension entry point, registers the tools
 ├── config.ts   # config file + env var resolution
-└── store.ts    # the JSONL read/write/search logic
+├── store.ts    # the JSONL read/write/search logic
+└── schema.ts   # hand-rolled JSON Schema helper (no typebox)
 ```
 
 No build step — pi loads TypeScript directly via [jiti](https://github.com/unjs/jiti).

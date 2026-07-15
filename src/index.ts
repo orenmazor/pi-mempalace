@@ -1,7 +1,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { Type } from "typebox";
 import { resolveStoreDir, loadConfig, ensureStoreDir, type MempalaceConfig } from "./config";
 import { MemoryStore } from "./store";
+import { schema } from "./schema";
 
 function formatList(memories: { id: string; content: string }[], emptyText: string): string {
   if (memories.length === 0) return emptyText;
@@ -29,13 +29,17 @@ export default function (pi: ExtensionAPI) {
     promptGuidelines: [
       "Use memory_save when the user says 'remember this' or an important decision is made.",
     ],
-    parameters: Type.Object({
-      content: Type.String({ description: "The memory content, with enough context to be useful later." }),
-      project: Type.Optional(Type.String({ description: "Project this memory belongs to." })),
-      topic: Type.Optional(Type.String({ description: "Topic tag, e.g. 'architecture', 'preferences'." })),
-      importance: Type.Optional(Type.Number({ description: "0.0-1.0, default 0.5." })),
+    parameters: schema({
+      type: "object",
+      properties: {
+        content: { type: "string", description: "The memory content, with enough context to be useful later." },
+        project: { type: "string", description: "Project this memory belongs to." },
+        topic: { type: "string", description: "Topic tag, e.g. 'architecture', 'preferences'." },
+        importance: { type: "number", description: "0.0-1.0, default 0.5." },
+      },
+      required: ["content"],
     }),
-    async execute(_toolCallId, params) {
+    async execute(_toolCallId: string, params: any) {
       const memory = store.save({
         content: params.content,
         project: params.project ?? config.defaultProject,
@@ -57,13 +61,17 @@ export default function (pi: ExtensionAPI) {
     promptGuidelines: [
       "Use memory_search when the user asks about past decisions or previous conversations.",
     ],
-    parameters: Type.Object({
-      query: Type.String({ description: "What to search for." }),
-      project: Type.Optional(Type.String({ description: "Filter to a specific project." })),
-      topic: Type.Optional(Type.String({ description: "Filter to a specific topic." })),
-      limit: Type.Optional(Type.Number({ description: "Max results." })),
+    parameters: schema({
+      type: "object",
+      properties: {
+        query: { type: "string", description: "What to search for." },
+        project: { type: "string", description: "Filter to a specific project." },
+        topic: { type: "string", description: "Filter to a specific topic." },
+        limit: { type: "number", description: "Max results." },
+      },
+      required: ["query"],
     }),
-    async execute(_toolCallId, params) {
+    async execute(_toolCallId: string, params: any) {
       const results = store.search(params.query, {
         project: params.project,
         topic: params.topic,
@@ -81,12 +89,15 @@ export default function (pi: ExtensionAPI) {
     label: "Recall Memory",
     description: "Browse recent memories, optionally filtered by project or topic.",
     promptSnippet: "Browse recent memories by project or topic, without a search query.",
-    parameters: Type.Object({
-      project: Type.Optional(Type.String({ description: "Filter to a specific project." })),
-      topic: Type.Optional(Type.String({ description: "Filter to a specific topic." })),
-      limit: Type.Optional(Type.Number({ description: "Max results." })),
+    parameters: schema({
+      type: "object",
+      properties: {
+        project: { type: "string", description: "Filter to a specific project." },
+        topic: { type: "string", description: "Filter to a specific topic." },
+        limit: { type: "number", description: "Max results." },
+      },
     }),
-    async execute(_toolCallId, params) {
+    async execute(_toolCallId: string, params: any) {
       const results = store.recall({
         project: params.project,
         topic: params.topic,
@@ -103,10 +114,14 @@ export default function (pi: ExtensionAPI) {
     name: "memory_delete",
     label: "Delete Memory",
     description: "Delete a specific memory by its id. Irreversible.",
-    parameters: Type.Object({
-      id: Type.String({ description: "The memory id to delete." }),
+    parameters: schema({
+      type: "object",
+      properties: {
+        id: { type: "string", description: "The memory id to delete." },
+      },
+      required: ["id"],
     }),
-    async execute(_toolCallId, params) {
+    async execute(_toolCallId: string, params: any) {
       const deleted = store.delete(params.id);
       return {
         content: [
@@ -124,7 +139,7 @@ export default function (pi: ExtensionAPI) {
     name: "memory_status",
     label: "Memory Status",
     description: "Show memory store status: count, size, location, and active config.",
-    parameters: Type.Object({}),
+    parameters: schema({ type: "object", properties: {} }),
     async execute() {
       const status = store.status();
       return {

@@ -11,8 +11,7 @@
   "pi": {
     "extensions": ["./src/index.ts"]
   },
-  "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "*",
-    "typebox": "*"
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
   }
 }
